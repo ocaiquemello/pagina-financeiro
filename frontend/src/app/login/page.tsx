@@ -1,0 +1,93 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import api from '@/lib/api';
+import { Wallet } from 'lucide-react';
+
+export default function Login() {
+  const router = useRouter();
+  useEffect(() => {
+    document.title = 'Entrar | MelloTech Wallet';
+  }, []);
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+  });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      const response = await api.post('/login', formData);
+      localStorage.setItem('auth_token', response.data.access_token);
+      router.push('/dashboard');
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Credenciais inválidas');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="glass-card w-full max-w-md animate-in fade-in zoom-in duration-500">
+        <div className="flex flex-col items-center mb-8">
+          <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mb-4">
+            <Wallet className="text-white" size={28} />
+          </div>
+          <h1 className="text-2xl font-bold">Bem-vindo de volta</h1>
+          <p className="text-white/60">Gerencie seu patrimônio com segurança</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium mb-1.5 opacity-80">E-mail</label>
+            <input
+              type="email"
+              required
+              className="input-field"
+              placeholder="seu@exemplo.com"
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1.5 opacity-80">Senha</label>
+            <input
+              type="password"
+              required
+              className="input-field"
+              placeholder="••••••••"
+              value={formData.password}
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+            />
+          </div>
+
+          {error && <p className="text-red-400 text-sm">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary w-full disabled:opacity-50"
+          >
+            {loading ? 'Entrando...' : 'Entrar'}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-white/60">
+          Não tem uma conta?{' '}
+          <Link href="/register" className="text-blue-400 hover:text-blue-300 transition-colors font-medium">
+            Criar conta
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}

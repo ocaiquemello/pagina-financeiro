@@ -1,0 +1,12 @@
+{
+    "preset": "psr12",
+    "rules": {
+        "curly_braces_position": {
+            "functions_opening_brace": "next_line_unless_newline_at_signature_end",
+            "classes_opening_brace": "next_line_unless_newline_at_signature_end"
+        },
+        "method_argument_space": {
+            "on_multiline": "ensure_fully_multiline"
+        }
+    }
+}
